@@ -1,0 +1,465 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 환급 결과 및 계좌 등록</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 25% 18%, #1f4173, #0c1730 58%, #040b18 100%);
+            --panel: rgba(12, 26, 55, 0.82);
+            --card: rgba(6, 16, 36, 0.9);
+            --form: rgba(3, 12, 28, 0.92);
+            --accent: #51e3c2;
+            --accent-dark: #2ea88b;
+            --border: rgba(255, 255, 255, 0.08);
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.72);
+            --success: #76f2c8;
+            --warning: #ffc27a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.4rem clamp(1.6rem, 4vw, 4rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.25rem;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 160ms ease;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            transform: scaleX(1);
+        }
+
+        main {
+            flex: 1;
+            padding: 1.2rem clamp(1.6rem, 4vw, 4.6rem) 3.4rem;
+            display: grid;
+            grid-template-columns: minmax(380px, 1.1fr) minmax(320px, 0.9fr);
+            gap: clamp(2rem, 4vw, 3.4rem);
+        }
+
+        .summary-panel {
+            background: var(--panel);
+            border-radius: 36px;
+            border: 1px solid var(--border);
+            padding: clamp(2.1rem, 3vw, 3rem);
+            display: grid;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .summary-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -70px -140px auto;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(81, 227, 194, 0.24), transparent 70%);
+        }
+
+        .summary-header h1 {
+            margin: 0;
+            font-size: clamp(2.1rem, 4vw, 2.8rem);
+        }
+
+        .summary-header p {
+            margin: 0.8rem 0 0;
+            color: var(--muted);
+            max-width: 42rem;
+        }
+
+        .status-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .status-card {
+            background: rgba(3, 12, 28, 0.9);
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.25rem 1.4rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .status-card span {
+            font-size: 0.88rem;
+            color: var(--muted);
+            letter-spacing: 0.05em;
+        }
+
+        .status-card strong {
+            font-size: 1.85rem;
+        }
+
+        .status-card small {
+            color: var(--success);
+            font-size: 0.82rem;
+        }
+
+        .status-card.warning small { color: var(--warning); }
+
+        .breakdown-table {
+            background: rgba(4, 12, 25, 0.92);
+            border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        th, td {
+            padding: 0.95rem 1.2rem;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: rgba(246, 251, 255, 0.75);
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr:nth-child(odd) {
+            background: rgba(10, 22, 43, 0.5);
+        }
+
+        tbody tr:hover { background: rgba(81, 227, 194, 0.14); }
+
+        .note {
+            font-size: 0.88rem;
+            color: rgba(246, 251, 255, 0.65);
+            background: rgba(81, 227, 194, 0.12);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            border: 1px solid rgba(81, 227, 194, 0.25);
+        }
+
+        .form-panel {
+            background: var(--card);
+            border-radius: 34px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3vw, 2.6rem);
+            display: grid;
+            gap: 1.6rem;
+            align-self: start;
+        }
+
+        .form-panel h2 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .form-panel p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        form { display: grid; gap: 1.2rem; }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-text,
+        select {
+            width: 100%;
+            background: var(--form);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            color: var(--fg);
+            outline: none;
+            transition: border 160ms ease, box-shadow 160ms ease;
+        }
+
+        .input-text:focus,
+        select:focus {
+            border-color: rgba(81, 227, 194, 0.45);
+            box-shadow: 0 0 0 3px rgba(81, 227, 194, 0.18);
+        }
+
+        .input-inline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .helper {
+            font-size: 0.82rem;
+            color: rgba(246, 251, 255, 0.55);
+            margin-top: 0.35rem;
+        }
+
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .consent input { margin-top: 0.2rem; accent-color: #2ea88b; }
+
+        .btn {
+            padding: 0.85rem 1.7rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #022d26;
+            box-shadow: 0 12px 30px rgba(81, 227, 194, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: var(--accent-dark);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--fg);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+        }
+
+        footer {
+            padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem;
+            font-size: 0.9rem;
+            color: rgba(246, 251, 255, 0.55);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        @media (max-width: 1080px) {
+            main { grid-template-columns: 1fr; }
+            .form-panel { order: -1; }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">TaxMate</div>
+            <nav class="nav-links">
+                <a href="taxmate.html">대시보드</a>
+                <a href="taxmate_receipt_results.html">증빙 결과</a>
+                <a class="active" href="taxmate_refund_summary.html">환급 안내</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="summary-panel">
+                <div class="summary-header">
+                    <h1>2024년 귀속 환급 예상액</h1>
+                    <p>국세청 신고 내역과 오픈뱅킹 거래 데이터를 기반으로, 이번 분기 부가가치세 환급액이 아래와 같이 산출되었습니다. 환급 계좌를 등록하면 접수 즉시 국세청 환급 계좌에 전달됩니다.</p>
+                </div>
+
+                <div class="status-cards">
+                    <article class="status-card">
+                        <span>예상 환급액</span>
+                        <strong>₩4,820,000</strong>
+                        <small>세액공제·의제매입 공제 포함</small>
+                    </article>
+                    <article class="status-card">
+                        <span>환급 예정일</span>
+                        <strong>04.18</strong>
+                        <small>국세청 접수 +7 영업일</small>
+                    </article>
+                    <article class="status-card warning">
+                        <span>추가 확인 항목</span>
+                        <strong>1건</strong>
+                        <small>수출면세 매출 증빙 확인</small>
+                    </article>
+                </div>
+
+                <div class="breakdown-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>항목</th>
+                                <th>금액</th>
+                                <th>근거 데이터</th>
+                                <th>비고</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>과오납 세액</td>
+                                <td>₩3,400,000</td>
+                                <td>부가세 신고서 2분기</td>
+                                <td>금융업 매출 과세 전환</td>
+                            </tr>
+                            <tr>
+                                <td>세액공제 합계</td>
+                                <td>₩980,000</td>
+                                <td>전용시설 투자세액공제</td>
+                                <td>감가상각 내역 자동 적용</td>
+                            </tr>
+                            <tr>
+                                <td>의제매입 공제</td>
+                                <td>₩440,000</td>
+                                <td>농산물 매입 계정</td>
+                                <td>오픈뱅킹 카드 내역 매칭</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="note">
+                    환급액은 국세청 심사 결과에 따라 변동될 수 있으며, 추가 서류 요청 시 알림을 통해 안내드립니다.
+                </div>
+            </section>
+
+            <aside class="form-panel">
+                <div>
+                    <h2>환급 계좌 등록</h2>
+                    <p>환급을 수령할 계좌 정보를 입력해 주세요. 국세청에 등록된 계좌와 일치해야 신속한 환급이 가능합니다.</p>
+                </div>
+
+                <form action="#" method="post">
+                    <div>
+                        <label for="bank-name">은행 선택 *</label>
+                        <select id="bank-name" name="bank-name" required>
+                            <option value="" disabled selected>은행을 선택하세요</option>
+                            <option value="kb">국민은행</option>
+                            <option value="shinhan">신한은행</option>
+                            <option value="woori">우리은행</option>
+                            <option value="hana">하나은행</option>
+                            <option value="ibk">기업은행</option>
+                            <option value="nh">농협은행</option>
+                            <option value="etc">기타</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="account-number">계좌번호 *</label>
+                        <input class="input-text" type="text" id="account-number" name="account-number" placeholder="숫자만 입력" required>
+                        <div class="helper">공백 없이 숫자만 입력해 주세요.</div>
+                    </div>
+
+                    <div class="input-inline">
+                        <div>
+                            <label for="account-holder">예금주 *</label>
+                            <input class="input-text" type="text" id="account-holder" name="account-holder" placeholder="홍길동" required>
+                        </div>
+                        <div>
+                            <label for="holder-id">예금주 주민등록번호 앞 6자리 *</label>
+                            <input class="input-text" type="text" id="holder-id" name="holder-id" placeholder="900101" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="contact-phone">연락처 *</label>
+                        <input class="input-text" type="tel" id="contact-phone" name="contact-phone" placeholder="010-1234-5678" required>
+                        <div class="helper">환급 결과 및 추가 요청 사항을 문자로 안내드립니다.</div>
+                    </div>
+
+                    <label class="consent">
+                        <input type="checkbox" name="consent-transfer" required>
+                        <span>입력한 계좌 정보를 국세청 환급 계좌 등록용으로 전송하는 것에 동의합니다.</span>
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">환급 계좌 제출</button>
+                        <a class="btn btn-ghost" href="taxmate_data_processing.html">분석 진행 상황 보기</a>
+                    </div>
+                </form>
+            </aside>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · 환급 결과는 국세청 심사 완료 후 확정됩니다.
+        </footer>
+    </div>
+</body>
+</html>

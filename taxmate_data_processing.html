@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 데이터 분석 중</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 30% 20%, #203c72, #0b1a34 60%, #040a18 100%);
+            --panel: rgba(10, 23, 46, 0.85);
+            --card: rgba(6, 16, 34, 0.9);
+            --accent: #51e3c2;
+            --accent-soft: rgba(81, 227, 194, 0.25);
+            --accent-dark: #2ea88b;
+            --border: rgba(255, 255, 255, 0.08);
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.72);
+            --muted-soft: rgba(246, 251, 255, 0.45);
+            --warning: #ffc27a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--fg);
+            overflow: hidden;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.4rem clamp(1.6rem, 4vw, 4rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+        }
+
+        .status-chip {
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(81, 227, 194, 0.16);
+            border: 1px solid rgba(81, 227, 194, 0.42);
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+        }
+
+        main {
+            flex: 1;
+            padding: 0  clamp(1.6rem, 6vw, 5rem) 3rem;
+            display: grid;
+            grid-template-columns: minmax(360px, 1.2fr) minmax(320px, 0.8fr);
+            gap: clamp(2rem, 4vw, 3.2rem);
+            align-items: center;
+        }
+
+        .processing-panel {
+            background: var(--panel);
+            border-radius: 38px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3.5vw, 3rem);
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            gap: 2.2rem;
+        }
+
+        .processing-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -160px auto;
+            width: 360px;
+            height: 360px;
+            background: radial-gradient(circle, rgba(81, 227, 194, 0.22), transparent 70%);
+        }
+
+        .panel-header h1 {
+            margin: 0;
+            font-size: clamp(2.1rem, 4vw, 2.8rem);
+            letter-spacing: 0.01em;
+        }
+
+        .panel-header p {
+            margin: 0.85rem 0 0;
+            color: var(--muted);
+            max-width: 42rem;
+            line-height: 1.5;
+        }
+
+        .radar {
+            position: relative;
+            width: clamp(260px, 45vw, 360px);
+            aspect-ratio: 1;
+            margin: 0 auto;
+        }
+
+        .radar::before,
+        .radar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(81, 227, 194, 0.25);
+            animation: pulse 6s linear infinite;
+        }
+
+        .radar::after {
+            inset: 12%;
+            animation-delay: 1.5s;
+        }
+
+        .sweep {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(81, 227, 194, 0.35), transparent 65%);
+            animation: rotate 4.5s linear infinite;
+        }
+
+        .radar-node {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 18px rgba(81, 227, 194, 0.75);
+            animation: blink 2.4s ease-in-out infinite;
+        }
+
+        .radar-node:nth-child(1) { top: 14%; left: 38%; animation-delay: 0.2s; }
+        .radar-node:nth-child(2) { top: 52%; left: 18%; animation-delay: 0.8s; }
+        .radar-node:nth-child(3) { top: 68%; left: 62%; animation-delay: 1.1s; }
+        .radar-node:nth-child(4) { top: 28%; left: 72%; animation-delay: 1.8s; }
+
+        .progress-timeline {
+            display: grid;
+            gap: 1.4rem;
+        }
+
+        .timeline-item {
+            display: grid;
+            grid-template-columns: 38px 1fr;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .timeline-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(81, 227, 194, 0.15);
+            border: 1px solid rgba(81, 227, 194, 0.35);
+            display: grid;
+            place-items: center;
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .timeline-content strong {
+            font-size: 1rem;
+        }
+
+        .timeline-content span {
+            display: block;
+            margin-top: 0.35rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .timeline-bar {
+            margin-top: 0.7rem;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .timeline-bar div {
+            height: 100%;
+            background: linear-gradient(90deg, rgba(81, 227, 194, 0.15), var(--accent));
+            width: 0;
+            animation: grow 4s ease forwards;
+        }
+
+        .timeline-item:nth-child(2) .timeline-bar div { animation-delay: 1s; width: 30%; }
+        .timeline-item:nth-child(3) .timeline-bar div { animation-delay: 2s; width: 65%; }
+        .timeline-item:nth-child(4) .timeline-bar div { animation-delay: 3s; width: 92%; }
+
+        .side-panel {
+            background: var(--card);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3.2vw, 2.6rem);
+            display: grid;
+            gap: 1.8rem;
+            position: relative;
+        }
+
+        .side-panel h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .source-status {
+            display: grid;
+            gap: 1.2rem;
+        }
+
+        .source-card {
+            background: rgba(3, 12, 28, 0.88);
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.2rem 1.4rem;
+            display: grid;
+            gap: 0.6rem;
+        }
+
+        .source-card strong {
+            font-size: 1rem;
+        }
+
+        .source-card span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .source-card small {
+            color: var(--accent);
+            font-size: 0.82rem;
+        }
+
+        .analysis-steps {
+            display: grid;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .analysis-steps li {
+            list-style: none;
+            background: rgba(81, 227, 194, 0.12);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            border: 1px solid rgba(81, 227, 194, 0.22);
+            color: var(--muted);
+        }
+
+        .analysis-steps li strong {
+            color: var(--fg);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .footer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #032d27;
+            box-shadow: 0 10px 26px rgba(81, 227, 194, 0.28);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: var(--accent-dark);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--fg);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        footer {
+            padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem;
+            font-size: 0.9rem;
+            color: var(--muted-soft);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.96); opacity: 0.25; }
+            50% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(0.96); opacity: 0.25; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes grow {
+            from { width: 0; }
+        }
+
+        @media (max-width: 1100px) {
+            main {
+                grid-template-columns: 1fr;
+                padding-bottom: 2.6rem;
+            }
+
+            body { overflow-y: auto; }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                flex-direction: column;
+                gap: 0.8rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">TaxMate</div>
+            <div class="status-chip">데이터 분석 중…</div>
+        </header>
+
+        <main>
+            <section class="processing-panel">
+                <div class="panel-header">
+                    <h1>국세청·오픈뱅킹 데이터 통합 분석 중</h1>
+                    <p>국세청 홈택스에서 불러온 세금계산서, 신고이력과 오픈뱅킹 API로 수집한 거래 내역을 매칭하고 있습니다. 평균 1~2분이 소요되며, 추출된 항목은 AI가 자동으로 계정과목을 추천합니다.</p>
+                </div>
+
+                <div class="radar">
+                    <div class="sweep"></div>
+                    <div class="radar-node"></div>
+                    <div class="radar-node"></div>
+                    <div class="radar-node"></div>
+                    <div class="radar-node"></div>
+                </div>
+
+                <div class="progress-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon">NTS</div>
+                        <div class="timeline-content">
+                            <strong>국세청 홈택스 데이터 수집</strong>
+                            <span>사업자별 세금계산서, 신고 이력, 공제 항목을 최신 기준으로 불러오는 중입니다.</span>
+                            <div class="timeline-bar"><div style="width:45%;"></div></div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">OB</div>
+                        <div class="timeline-content">
+                            <strong>오픈뱅킹 거래 내역 연동</strong>
+                            <span>법인·개인 계좌의 최근 3개월 입출금 내역을 수집하여 지출 패턴을 분석합니다.</span>
+                            <div class="timeline-bar"><div></div></div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">AI</div>
+                        <div class="timeline-content">
+                            <strong>AI 매입·매출 매핑</strong>
+                            <span>세금계산서와 금융 거래를 매칭하고, 누락 여부 및 비정상 거래를 탐지합니다.</span>
+                            <div class="timeline-bar"><div></div></div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">QA</div>
+                        <div class="timeline-content">
+                            <strong>전문가 검토 대기</strong>
+                            <span>AI 추천 결과를 회계사가 최종 확인할 수 있도록 준비 중입니다.</span>
+                            <div class="timeline-bar"><div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="side-panel">
+                <h2>실시간 처리 현황</h2>
+                <div class="source-status">
+                    <div class="source-card">
+                        <strong>국세청 홈택스</strong>
+                        <span>전일 기준 신고 이력 동기화 중 · 불러온 세금계산서 48건 중 35건 처리 완료</span>
+                        <small>ETA 00:35</small>
+                    </div>
+                    <div class="source-card">
+                        <strong>오픈뱅킹</strong>
+                        <span>16개 계좌의 거래 데이터 1,280건 중 910건 매칭 완료</span>
+                        <small>ETA 00:50</small>
+                    </div>
+                    <div class="source-card">
+                        <strong>AI 계정과목 추천</strong>
+                        <span>정확도 샘플 검증 중 · 비정상 거래 2건 감지</span>
+                        <small>검토 대기</small>
+                    </div>
+                </div>
+
+                <ul class="analysis-steps">
+                    <li>
+                        <strong>1. 데이터 정규화</strong>
+                        세금계산서 XML, PDF, CSV 포맷을 표준 스키마로 변환합니다.
+                    </li>
+                    <li>
+                        <strong>2. 거래 매칭</strong>
+                        오픈뱅킹 거래와 매입/매출 증빙을 AI가 자동 매칭합니다.
+                    </li>
+                    <li>
+                        <strong>3. 리스크 탐지</strong>
+                        고액 거래, 중복 공제 의심 내역을 실시간으로 표시합니다.
+                    </li>
+                </ul>
+
+                <div class="footer-actions">
+                    <a class="btn btn-primary" href="taxmate_receipt_results.html">중간 결과 확인</a>
+                    <a class="btn btn-ghost" href="taxmate_receipt_upload.html">추가 자료 업로드</a>
+                </div>
+            </aside>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · 실시간 데이터 분석 엔진이 처리 중입니다.
+        </footer>
+    </div>
+</body>
+</html>

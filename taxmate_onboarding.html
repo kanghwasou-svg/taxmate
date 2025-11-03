@@ -1,0 +1,557 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 무료 시작하기</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #132647 0%, #091527 55%, #030a14 100%);
+            --panel-bg: rgba(14, 26, 56, 0.78);
+            --card-bg: rgba(7, 15, 34, 0.85);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #51e3c2;
+            --accent-dark: #2ea88b;
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.75);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg-gradient);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.6rem clamp(1.6rem, 4vw, 4rem);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 0.08em;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: clamp(2rem, 4vw, 3.5rem);
+            padding: 2rem clamp(1.6rem, 4vw, 4.2rem) 3.2rem;
+        }
+
+        .intro-panel {
+            background: var(--panel-bg);
+            border-radius: 32px;
+            padding: clamp(2rem, 3vw, 2.6rem);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-panel::after {
+            content: "";
+            position: absolute;
+            inset: 15% -30% auto auto;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(81, 227, 194, 0.35), transparent 65%);
+            opacity: 0.7;
+        }
+
+        .intro-panel h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            line-height: 1.25;
+            margin: 0;
+        }
+
+        .intro-panel p {
+            font-size: 1.05rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .progress-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .progress-item {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.1rem 1.3rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-item strong {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.98rem;
+            letter-spacing: 0.04em;
+        }
+
+        .progress-item span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .form-panel {
+            background: rgba(2, 9, 24, 0.88);
+            border-radius: 32px;
+            padding: clamp(2rem, 3vw, 2.6rem);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .form-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .form-header p {
+            margin: 0.6rem 0 0;
+            font-size: 0.98rem;
+            color: var(--muted);
+        }
+
+        form {
+            display: grid;
+            gap: 1.6rem;
+        }
+
+        .fieldset {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .fieldset.two-column {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem 1.4rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .input-text,
+        select,
+        .input-textarea {
+            width: 100%;
+            background: rgba(3, 12, 30, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            color: var(--fg);
+            outline: none;
+            transition: border 160ms ease, box-shadow 160ms ease;
+        }
+
+        .input-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .input-text:focus,
+        .input-textarea:focus,
+        select:focus {
+            border-color: rgba(81, 227, 194, 0.45);
+            box-shadow: 0 0 0 3px rgba(81, 227, 194, 0.18);
+        }
+
+        .option-radio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .option-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.8rem;
+        }
+
+        .option-tab {
+            background: rgba(9, 21, 39, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            cursor: pointer;
+            transition: border 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .option-tab span {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .option-tab small {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        #type-business:checked ~ .option-tabs .tab-business,
+        #type-individual:checked ~ .option-tabs .tab-individual {
+            background: rgba(81, 227, 194, 0.15);
+            border-color: rgba(81, 227, 194, 0.55);
+            transform: translateY(-2px);
+        }
+
+        #type-business:checked ~ .option-tabs .tab-business span,
+        #type-individual:checked ~ .option-tabs .tab-individual span {
+            color: var(--fg);
+        }
+
+        .option-sections {
+            display: grid;
+            gap: 1.6rem;
+        }
+
+        .option-section {
+            display: none;
+            gap: 1.2rem;
+            background: rgba(7, 15, 34, 0.65);
+            border-radius: 26px;
+            padding: 1.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #type-business:checked ~ .option-sections .section-business {
+            display: grid;
+        }
+
+        #type-individual:checked ~ .option-sections .section-individual {
+            display: grid;
+        }
+
+        .option-section h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .consent-card {
+            background: rgba(7, 15, 34, 0.88);
+            border-radius: 22px;
+            padding: 1.4rem 1.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .consent-card h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .consent-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+
+        .consent-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .consent-check input {
+            margin-top: 0.2rem;
+            accent-color: #2ea88b;
+        }
+
+        .submit-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .submit-group button {
+            background: var(--accent);
+            color: #012f28;
+            border: none;
+            border-radius: 18px;
+            padding: 0.95rem 1.2rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease;
+        }
+
+        .submit-group button:hover {
+            transform: translateY(-2px);
+            background: var(--accent-dark);
+        }
+
+        .submit-group span {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        footer {
+            padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem;
+            font-size: 0.9rem;
+            color: rgba(246, 251, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        @media (max-width: 960px) {
+            main {
+                padding-top: 1rem;
+            }
+
+            .intro-panel {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">TaxMate</div>
+            <a class="back-link" href="taxmate.html">← 로그인 화면으로 돌아가기</a>
+        </header>
+
+        <main>
+            <aside class="intro-panel">
+                <h1>TaxMate와 함께
+                    <br>세무 업무를 자동화하세요</h1>
+                <p>사업자부터 프리랜서까지 누구나 정확한 정보를 입력하고 필수 동의를 완료하면, 국세청 홈택스와 오픈뱅킹 연동을 통해 신고 준비 과정을 자동화할 수 있습니다.</p>
+                <ul class="progress-list">
+                    <li class="progress-item">
+                        <strong>STEP 1 — 기본 정보</strong>
+                        <span>담당자 또는 신고인 정보를 입력하고 신고 유형을 선택합니다.</span>
+                    </li>
+                    <li class="progress-item">
+                        <strong>STEP 2 — 연동 동의</strong>
+                        <span>국세청 홈택스, 오픈뱅킹 등 외부 데이터 수집에 동의합니다.</span>
+                    </li>
+                    <li class="progress-item">
+                        <strong>STEP 3 — 계정 생성 완료</strong>
+                        <span>초기 데이터 분석 후 맞춤형 대시보드를 제공합니다.</span>
+                    </li>
+                </ul>
+            </aside>
+
+            <section class="form-panel">
+                <div class="form-header">
+                    <h2>무료 시작하기</h2>
+                    <p>업체별 혹은 개인별 맞춤 세무 자동화 환경을 제공하기 위해 정확한 정보를 입력해 주세요.</p>
+                </div>
+
+                <form action="#" method="post">
+                    <div class="fieldset two-column">
+                        <div>
+                            <label for="full-name">담당자/신고인 이름 *</label>
+                            <input class="input-text" type="text" id="full-name" name="full-name" placeholder="홍길동" required>
+                        </div>
+                        <div>
+                            <label for="contact-email">이메일 *</label>
+                            <input class="input-text" type="email" id="contact-email" name="contact-email" placeholder="example@taxmate.ai" required>
+                        </div>
+                        <div>
+                            <label for="contact-phone">연락처 *</label>
+                            <input class="input-text" type="tel" id="contact-phone" name="contact-phone" placeholder="010-1234-5678" required>
+                        </div>
+                        <div>
+                            <label for="home-tax-id">국세청 홈택스 아이디 (선택)</label>
+                            <input class="input-text" type="text" id="home-tax-id" name="home-tax-id" placeholder="홈택스 연동을 원하시면 입력해 주세요">
+                        </div>
+                    </div>
+
+                    <input class="option-radio" type="radio" id="type-business" name="profile-type" value="business" checked>
+                    <input class="option-radio" type="radio" id="type-individual" name="profile-type" value="individual">
+
+                    <div class="option-tabs">
+                        <label class="option-tab tab-business" for="type-business">
+                            <span>사업자</span>
+                            <small>사업자등록번호 보유</small>
+                        </label>
+                        <label class="option-tab tab-individual" for="type-individual">
+                            <span>개인</span>
+                            <small>사업자등록번호 없음</small>
+                        </label>
+                    </div>
+
+                    <div class="option-sections">
+                        <div class="option-section section-business">
+                            <h3>사업자 기본 정보</h3>
+                            <div class="fieldset two-column">
+                                <div>
+                                    <label for="company-name">회사/상호명 *</label>
+                                    <input class="input-text" type="text" id="company-name" name="company-name" placeholder="택스메이트 주식회사">
+                                </div>
+                                <div>
+                                    <label for="biz-number">사업자등록번호 *</label>
+                                    <input class="input-text" type="text" id="biz-number" name="biz-number" placeholder="123-45-67890">
+                                </div>
+                                <div>
+                                    <label for="tax-type">과세 유형 *</label>
+                                    <select id="tax-type" name="tax-type">
+                                        <option value="" selected disabled>선택하세요</option>
+                                        <option value="general">일반과세자</option>
+                                        <option value="simplified">간이과세자</option>
+                                        <option value="corporate">법인사업자</option>
+                                        <option value="others">기타</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="industry">업종 *</label>
+                                    <input class="input-text" type="text" id="industry" name="industry" placeholder="예: 전문 서비스업">
+                                </div>
+                                <div>
+                                    <label for="employee-count">직원 수</label>
+                                    <select id="employee-count" name="employee-count">
+                                        <option value="" selected disabled>선택하세요</option>
+                                        <option value="1-4">1-4명</option>
+                                        <option value="5-19">5-19명</option>
+                                        <option value="20-49">20-49명</option>
+                                        <option value="50+">50명 이상</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="biz-address">사업장 소재지</label>
+                                    <input class="input-text" type="text" id="biz-address" name="biz-address" placeholder="시/군/구, 상세 주소">
+                                </div>
+                                <div>
+                                    <label for="rrn-head-business">대표자 주민등록번호 앞 6자리 *</label>
+                                    <input class="input-text" type="text" id="rrn-head-business" name="rrn-head-business" placeholder="900101">
+                                </div>
+                                <div>
+                                    <label for="rrn-tail-business">대표자 주민등록번호 뒤 7자리 *</label>
+                                    <input class="input-text" type="password" id="rrn-tail-business" name="rrn-tail-business" placeholder="1234567">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="option-section section-individual">
+                            <h3>개인 신고 기본 정보</h3>
+                            <div class="fieldset two-column">
+                                <div>
+                                    <label for="birth-date">생년월일 (YYYY-MM-DD) *</label>
+                                    <input class="input-text" type="date" id="birth-date" name="birth-date" placeholder="1990-01-01">
+                                </div>
+                                <div>
+                                    <label for="rrn-head">주민등록번호 앞 6자리 *</label>
+                                    <input class="input-text" type="text" id="rrn-head" name="rrn-head" placeholder="900101">
+                                </div>
+                                <div>
+                                    <label for="rrn-tail">주민등록번호 뒤 7자리 *</label>
+                                    <input class="input-text" type="password" id="rrn-tail" name="rrn-tail" placeholder="1234567">
+                                </div>
+                                <div>
+                                    <label for="income-type">주요 소득 유형 *</label>
+                                    <select id="income-type" name="income-type">
+                                        <option value="" selected disabled>선택하세요</option>
+                                        <option value="freelancer">프리랜서/사업소득</option>
+                                        <option value="rent">임대소득</option>
+                                        <option value="investment">금융/투자소득</option>
+                                        <option value="labor">근로소득 추가 신고</option>
+                                        <option value="others">기타</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="recent-filing">최근 신고 유형</label>
+                                    <input class="input-text" type="text" id="recent-filing" name="recent-filing" placeholder="예: 종합소득세 신고, 부가세 예정 신고">
+                                </div>
+                                <div>
+                                    <label for="residence">거주지 주소</label>
+                                    <input class="input-text" type="text" id="residence" name="residence" placeholder="시/군/구, 상세 주소">
+                                </div>
+                                <div>
+                                    <label for="bank-pref">주거래 은행</label>
+                                    <input class="input-text" type="text" id="bank-pref" name="bank-pref" placeholder="예: 국민은행">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fieldset">
+                        <label for="goal">관심 서비스 및 자동화 목표</label>
+                        <textarea class="input-textarea" id="goal" name="goal" placeholder="예: 부가세 신고 자동화, 매입 세금계산서 수집, 개인 종소세 신고 준비"></textarea>
+                    </div>
+
+                    <div class="fieldset">
+                        <div class="consent-card">
+                            <h3>데이터 연동 및 개인정보 동의</h3>
+                            <p>TaxMate는 세무 자동화를 위해 국세청 홈택스, 오픈뱅킹 등 외부 기관에서 데이터를 안전하게 수집합니다. 모든 정보는 암호화되어 저장되며, 동의 철회 시 즉시 연결이 해제됩니다.</p>
+                            <label class="consent-check">
+                                <input type="checkbox" name="consent-privacy" required>
+                                <span>개인정보 수집·이용에 동의합니다. (서비스 제공 및 계정 관리 목적)</span>
+                            </label>
+                            <label class="consent-check">
+                                <input type="checkbox" name="consent-nts" required>
+                                <span>국세청 홈택스 계정 연동을 통한 세무 정보 수집에 동의합니다.</span>
+                            </label>
+                            <label class="consent-check">
+                                <input type="checkbox" name="consent-banking" required>
+                                <span>오픈뱅킹 API를 통한 금융 거래 내역 수집 및 자동분류에 동의합니다.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="submit-group">
+                        <button type="submit">계정 생성 요청</button>
+                        <span>제출 후 영업일 기준 1일 이내에 온보딩 담당자가 연락드립니다.</span>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · support@taxmate.ai · 02-1234-5678 · 개인정보 처리방침 · 서비스 이용약관
+        </footer>
+    </div>
+</body>
+</html>

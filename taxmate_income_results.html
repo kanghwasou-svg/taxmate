@@ -1,0 +1,381 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 소득 분석 결과</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 25% 20%, #1f4173, #0c1730 58%, #050b18 100%);
+            --panel: rgba(12, 26, 55, 0.82);
+            --card: rgba(6, 16, 36, 0.9);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #51e3c2;
+            --accent-dark: #2ea88b;
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.72);
+            --success: #76f2c8;
+            --warning: #ffc27a;
+            --error: #ff8ba7;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+        header {
+            padding: 1.4rem clamp(1.6rem, 4vw, 4rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.07em; }
+
+        .nav-links { display: flex; gap: 1.2rem; font-size: 0.95rem; }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.25rem;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 160ms ease;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after { transform: scaleX(1); }
+
+        main {
+            flex: 1;
+            padding: 1.4rem clamp(1.6rem, 4vw, 4.6rem) 3.6rem;
+            display: grid;
+            grid-template-columns: minmax(380px, 1.05fr) minmax(320px, 0.95fr);
+            gap: clamp(2rem, 4vw, 3.4rem);
+        }
+
+        .summary-panel {
+            background: var(--panel);
+            border-radius: 36px;
+            border: 1px solid var(--border);
+            padding: clamp(2.2rem, 3vw, 3rem);
+            display: grid;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .summary-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -160px auto;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(81, 227, 194, 0.22), transparent 70%);
+        }
+
+        .summary-header h1 { margin: 0; font-size: clamp(2.2rem, 4vw, 2.8rem); }
+        .summary-header p { margin: 0.8rem 0 0; color: var(--muted); max-width: 40rem; }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: rgba(3, 12, 28, 0.92);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.4rem 1.6rem;
+            display: grid;
+            gap: 0.45rem;
+        }
+
+        .metric-card span { color: var(--muted); font-size: 0.88rem; letter-spacing: 0.04em; }
+        .metric-card strong { font-size: 1.8rem; }
+        .metric-card small { font-size: 0.82rem; color: var(--success); }
+        .metric-card.warning small { color: var(--warning); }
+        .metric-card.error small { color: var(--error); }
+
+        .timeline {
+            background: rgba(4, 12, 25, 0.92);
+            border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.6rem 1.8rem;
+            display: grid;
+            gap: 1.4rem;
+        }
+
+        .timeline h2 { margin: 0; font-size: 1.15rem; }
+
+        .timeline-item {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .timeline-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(81, 227, 194, 0.15);
+            border: 1px solid rgba(81, 227, 194, 0.35);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .timeline-content strong { font-size: 1rem; }
+        .timeline-content span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+        .detail-panel {
+            background: var(--card);
+            border-radius: 32px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3vw, 2.6rem);
+            display: grid;
+            gap: 1.8rem;
+        }
+
+        .detail-panel h2 { margin: 0; font-size: 1.25rem; }
+
+        .selection-summary {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .summary-block {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 1.1rem 1.3rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .summary-block strong { display: block; margin-bottom: 0.4rem; font-size: 0.96rem; }
+        .summary-block span { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+
+        .result-table {
+            background: rgba(4, 12, 25, 0.92);
+            border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255, 255, 255, 0.05); }
+        th, td { padding: 0.9rem 1.1rem; text-align: left; font-size: 0.92rem; }
+        th { font-size: 0.85rem; letter-spacing: 0.05em; color: rgba(246, 251, 255, 0.75); }
+        tbody tr:nth-child(odd) { background: rgba(10, 22, 43, 0.5); }
+        tbody tr:hover { background: rgba(81, 227, 194, 0.14); }
+
+        .tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: rgba(81, 227, 194, 0.12); color: var(--accent); }
+        .tag.warning { background: rgba(255, 194, 122, 0.12); color: var(--warning); }
+        .tag.error { background: rgba(255, 139, 167, 0.12); color: var(--error); }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary { background: var(--accent); color: #022d26; box-shadow: 0 12px 28px rgba(81, 227, 194, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); background: var(--accent-dark); }
+        .btn-ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.18); color: var(--fg); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        footer { padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem; font-size: 0.9rem; color: rgba(246, 251, 255, 0.55); border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+        @media (max-width: 1080px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+            th, td { padding: 0.8rem 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">TaxMate</div>
+            <nav class="nav-links">
+                <a href="taxmate.html">대시보드</a>
+                <a href="taxmate_income_sources.html">소득원 선택</a>
+                <a class="active" href="taxmate_income_results.html">분석 결과</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="summary-panel">
+                <div class="summary-header">
+                    <h1>소득 분석 결과 요약</h1>
+                    <p>선택한 5개 연도를 기준으로 주요 소득 유형 6건이 분석되었습니다. 자동화된 데이터 매칭 결과를 확인하고, 검토 대기 항목을 완료해 주세요.</p>
+                </div>
+
+                <div class="metrics">
+                    <article class="metric-card">
+                        <span>총 소득 유형</span>
+                        <strong>6개</strong>
+                        <small>신규 등록 2개 포함</small>
+                    </article>
+                    <article class="metric-card">
+                        <span>연도 범위</span>
+                        <strong>2025~2021</strong>
+                        <small>최근 5개 연도</small>
+                    </article>
+                    <article class="metric-card warning">
+                        <span>검토 필요 항목</span>
+                        <strong>3건</strong>
+                        <small>양도소득 / 금융소득</small>
+                    </article>
+                    <article class="metric-card">
+                        <span>환급 예상 변화</span>
+                        <strong>+₩1,240,000</strong>
+                        <small>기존 추정 대비</small>
+                    </article>
+                </div>
+
+                <div class="timeline">
+                    <h2>분석 프로세스</h2>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">NTS</div>
+                        <div class="timeline-content">
+                            <strong>국세청 신고 내역 재수집</strong>
+                            <span>2025~2021년 귀속 종소세/부가세 신고 데이터를 다시 불러와 선정한 소득 유형과 매핑했습니다.</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">OB</div>
+                        <div class="timeline-content">
+                            <strong>오픈뱅킹 거래 비교</strong>
+                            <span>선택 연도의 계좌·카드 거래 3,860건을 소득 유형별로 자동 분류하고 누락 거래를 탐지했습니다.</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">AI</div>
+                        <div class="timeline-content">
+                            <strong>AI 소득 추정 & 공제 추천</strong>
+                            <span>소득 유형별 예상 세액과 공제 가능 항목을 계산했습니다. 프리랜서 비용, 양도차익 손실 이월 등을 반영했습니다.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="detail-panel">
+                <div>
+                    <h2>선택 정보 요약</h2>
+                    <div class="selection-summary">
+                        <div class="summary-block">
+                            <strong>연도</strong>
+                            <span>2025, 2024, 2023, 2022, 2021</span>
+                        </div>
+                        <div class="summary-block">
+                            <strong>소득 유형</strong>
+                            <span>프리랜서, 근로소득, 임대소득, 금융소득, 양도소득, 연금소득</span>
+                        </div>
+                        <div class="summary-block">
+                            <strong>검토 메모</strong>
+                            <span>양도소득 2023년 4분기 손실 이월 여부 확인 필요 · 금융소득 분리과세 한도 초과 예상</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2>연도별 요약</h2>
+                    <div class="result-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>연도</th>
+                                    <th>총 소득</th>
+                                    <th>환급/납부 예상</th>
+                                    <th>특이사항</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2025</td>
+                                    <td>₩128,000,000</td>
+                                    <td><span class="tag">환급 ₩640,000</span></td>
+                                    <td>프리랜서 경비 비율 상향 적용</td>
+                                </tr>
+                                <tr>
+                                    <td>2024</td>
+                                    <td>₩115,500,000</td>
+                                    <td><span class="tag warning">검토 ₩120,000 납부</span></td>
+                                    <td>해외 배당 소득 원천세 확인 필요</td>
+                                </tr>
+                                <tr>
+                                    <td>2023</td>
+                                    <td>₩102,400,000</td>
+                                    <td><span class="tag">환급 ₩280,000</span></td>
+                                    <td>양도소득 손실 이월 1/5 적용</td>
+                                </tr>
+                                <tr>
+                                    <td>2022</td>
+                                    <td>₩96,800,000</td>
+                                    <td><span class="tag">환급 ₩180,000</span></td>
+                                    <td>임대소득 간주임대료 자동 계산</td>
+                                </tr>
+                                <tr>
+                                    <td>2021</td>
+                                    <td>₩88,600,000</td>
+                                    <td><span class="tag error">검토 납부 ₩420,000</span></td>
+                                    <td>추가 소명 요청 예상 (근로/프리랜서 중복)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h2>다음 단계</h2>
+                    <div class="actions">
+                        <a class="btn btn-primary" href="taxmate_refund_summary.html">환급 신청 진행</a>
+                        <a class="btn btn-ghost" href="taxmate_income_sources.html">선택 수정</a>
+                        <a class="btn btn-ghost" href="taxmate_data_processing.html">분석 로그 보기</a>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · 분석 결과는 최신 데이터 동기화 후 자동으로 갱신됩니다.
+        </footer>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,607 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 세무사 상담 예약</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 30% 18%, #1f4173, #0c1730 58%, #050b18 100%);
+            --panel: rgba(12, 26, 55, 0.82);
+            --card: rgba(6, 16, 36, 0.92);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #51e3c2;
+            --accent-dark: #2ea88b;
+            --highlight: #6fa8ff;
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.72);
+            --error: #ff8ba7;
+            --success: #76f2c8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.4rem clamp(1.6rem, 4vw, 4rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.25rem;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 160ms ease;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after { transform: scaleX(1); }
+
+        main {
+            flex: 1;
+            padding: 1.4rem clamp(1.6rem, 4vw, 4.6rem) 3.4rem;
+            display: grid;
+            grid-template-columns: minmax(360px, 0.95fr) minmax(340px, 1.05fr);
+            gap: clamp(2rem, 4vw, 3.2rem);
+        }
+
+        .left-column {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .intro-panel {
+            background: var(--panel);
+            border-radius: 36px;
+            border: 1px solid var(--border);
+            padding: clamp(2.2rem, 3vw, 3rem);
+            display: grid;
+            gap: 2.2rem;
+            position: relative;
+        }
+
+        .intro-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -140px auto;
+            width: 330px;
+            height: 330px;
+            background: radial-gradient(circle, rgba(81, 227, 194, 0.22), transparent 70%);
+        }
+
+        .intro-panel h1 {
+            margin: 0;
+            font-size: clamp(2.1rem, 4vw, 2.8rem);
+        }
+
+        .intro-panel p {
+            margin: 0.9rem 0 0;
+            color: var(--muted);
+            line-height: 1.55;
+            max-width: 28rem;
+        }
+
+        .highlight-card {
+            background: rgba(3, 12, 28, 0.9);
+            border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.6rem;
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .highlight-card strong { font-size: 1.05rem; }
+
+        .highlight-card ul {
+            margin: 0;
+            padding-left: 1.2rem;
+            font-size: 0.92rem;
+            color: var(--muted);
+            display: grid;
+            gap: 0.4rem;
+        }
+
+        .reservation-panel {
+            background: var(--card);
+            border-radius: 34px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3vw, 2.6rem);
+            display: grid;
+            gap: 1.6rem;
+        }
+
+        .reservation-panel h2 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .reservation-panel p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        form { display: grid; gap: 1.2rem; }
+
+        label { font-size: 0.9rem; color: var(--muted); display: block; margin-bottom: 0.35rem; }
+
+        .input-text,
+        select,
+        textarea {
+            width: 100%;
+            background: rgba(3, 12, 28, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            color: var(--fg);
+            outline: none;
+            transition: border 160ms ease, box-shadow 160ms ease;
+        }
+
+        textarea { min-height: 110px; resize: vertical; }
+
+        .input-text:focus,
+        select:focus,
+        textarea:focus {
+            border-color: rgba(81, 227, 194, 0.45);
+            box-shadow: 0 0 0 3px rgba(81, 227, 194, 0.18);
+        }
+
+        .input-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; }
+
+        .topics { display: grid; gap: 0.6rem; }
+        .topics label { display: flex; gap: 0.6rem; align-items: center; cursor: pointer; }
+        .topics input { accent-color: #2ea88b; }
+
+        .form-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }
+
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary { background: var(--accent); color: #022d26; box-shadow: 0 12px 28px rgba(81, 227, 194, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); background: var(--accent-dark); }
+        .btn-primary[disabled] { opacity: 0.6; cursor: progress; }
+        .btn-ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.18); color: var(--fg); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        .save-status { font-size: 0.88rem; min-height: 1.2rem; color: rgba(246, 251, 255, 0.65); }
+        .save-status.error { color: var(--error); }
+        .save-status.success { color: var(--success); }
+        .hidden { display: none !important; }
+
+        .advisors-panel {
+            background: var(--card);
+            border-radius: 34px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3vw, 2.6rem);
+            display: grid;
+            gap: 2rem;
+        }
+
+        .advisors-header { display: flex; flex-direction: column; gap: 0.6rem; }
+        .advisors-header h2 { margin: 0; font-size: 1.4rem; }
+        .advisors-header span { color: var(--muted); font-size: 0.95rem; }
+
+        .advisor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.4rem;
+        }
+
+        .advisor-card {
+            background: rgba(3, 12, 28, 0.9);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.6rem;
+            display: grid;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(111, 168, 255, 0.18);
+            border: 1px solid rgba(111, 168, 255, 0.45);
+            color: #9cc6ff;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .advisor-info strong { font-size: 1.1rem; display: block; }
+        .advisor-info span { font-size: 0.92rem; color: var(--muted); }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .tag { padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(81, 227, 194, 0.12); border: 1px solid rgba(81, 227, 194, 0.25); color: var(--accent); font-size: 0.82rem; }
+
+        .availability { display: grid; gap: 0.6rem; font-size: 0.88rem; color: var(--muted); }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+        .note {
+            font-size: 0.9rem;
+            color: rgba(246, 251, 255, 0.65);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 0.9rem 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        footer {
+            padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem;
+            font-size: 0.9rem;
+            color: rgba(246, 251, 255, 0.55);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        @media (max-width: 1080px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">TaxMate</div>
+            <nav class="nav-links">
+                <a href="taxmate.html">대시보드</a>
+                <a href="taxmate_income_results.html">분석 결과</a>
+                <a class="active" href="taxmate_consultation.html">세무사 상담</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="left-column">
+                <section class="intro-panel">
+                    <div>
+                        <h1>전문 세무사와 상담을 예약하세요</h1>
+                        <p>TaxMate 제휴 세무사와 함께 복잡한 신고·환급 이슈를 해결하세요. 분야별 전문가가 직접 검토하고, 최적의 절세 전략을 제안합니다.</p>
+                    </div>
+                    <div class="highlight-card">
+                        <strong>상담 신청 전 확인하세요</strong>
+                        <ul>
+                            <li>최근 5년간 소득·공제 데이터가 자동으로 공유됩니다.</li>
+                            <li>주요 상담 주제(환급 검토, 양도소득, 프리랜서 경비 등)를 선택하면 매칭됩니다.</li>
+                            <li>상담 후 TaxMate 대시보드에서 진행 현황을 추적할 수 있습니다.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="reservation-panel">
+                    <div>
+                        <h2>상담 예약 요청</h2>
+                        <p>희망하는 세무사와 상담 일정을 알려주세요. 담당자가 24시간 이내 확인 후 확정 메일을 드립니다.</p>
+                    </div>
+
+                    <form id="consultation-form">
+                        <div>
+                            <label for="advisor-select">상담 희망 세무사 *</label>
+                            <select id="advisor-select" name="advisor" required>
+                                <option value="" disabled selected>세무사를 선택하세요</option>
+                                <option value="김하늘 세무사">김하늘 세무사 · 프리랜서 전문</option>
+                                <option value="박지훈 세무사">박지훈 세무사 · 양도소득</option>
+                                <option value="이서윤 세무사">이서윤 세무사 · 법인세</option>
+                                <option value="정민수 세무사">정민수 세무사 · 해외소득</option>
+                            </select>
+                        </div>
+
+                        <div class="input-inline">
+                            <div>
+                                <label for="contact-name">담당자 이름 *</label>
+                                <input class="input-text" id="contact-name" name="contactName" type="text" placeholder="홍길동" required>
+                            </div>
+                            <div>
+                                <label for="contact-email">이메일 *</label>
+                                <input class="input-text" id="contact-email" name="contactEmail" type="email" placeholder="example@taxmate.ai" required>
+                            </div>
+                        </div>
+
+                        <div class="input-inline">
+                            <div>
+                                <label for="contact-phone">연락처 *</label>
+                                <input class="input-text" id="contact-phone" name="contactPhone" type="tel" placeholder="010-1234-5678" required>
+                            </div>
+                            <div>
+                                <label for="preferred-date">희망 날짜 *</label>
+                                <input class="input-text" id="preferred-date" name="preferredDate" type="date" required>
+                            </div>
+                            <div>
+                                <label for="preferred-time">희망 시간 *</label>
+                                <input class="input-text" id="preferred-time" name="preferredTime" type="time" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label>상담 주제 (복수 선택 가능) *</label>
+                            <div class="topics" id="topic-list">
+                                <label><input type="checkbox" name="topics" value="환급 검토"> 환급 검토 및 예상액 확인</label>
+                                <label><input type="checkbox" name="topics" value="양도소득"> 양도소득/부동산 세무</label>
+                                <label><input type="checkbox" name="topics" value="프리랜서 경비"> 프리랜서/사업소득 경비 처리</label>
+                                <label><input type="checkbox" name="topics" value="법인세"> 법인세 및 결산</label>
+                                <label><input type="checkbox" name="topics" value="해외소득"> 해외 소득·국제조세</label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="memo">추가 메모</label>
+                            <textarea id="memo" name="memo" placeholder="상세 요청 사항이나 참고 자료 링크를 적어주세요."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="consult-submit" class="btn btn-primary" type="submit">상담 요청 보내기</button>
+                            <button id="consult-retry" class="btn btn-ghost hidden" type="button">다시 시도</button>
+                            <div id="consult-status" class="save-status" role="status" aria-live="polite"></div>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <section class="advisors-panel">
+                <div class="advisors-header">
+                    <h2>추천 세무사</h2>
+                    <span>전문 분야와 상담 가능 시간을 확인하고 예약을 진행하세요.</span>
+                </div>
+
+                <div class="advisor-grid">
+                    <article class="advisor-card">
+                        <span class="badge">프리랜서 전문</span>
+                        <div class="advisor-info">
+                            <strong>김하늘 세무사</strong>
+                            <span>세무법인 클라우드 · 경력 12년</span>
+                        </div>
+                        <div class="tags">
+                            <span class="tag">프리랜서 경비 처리</span>
+                            <span class="tag">부가세 신고</span>
+                            <span class="tag">IT 스타트업</span>
+                        </div>
+                        <div class="availability">
+                            <span>상담 가능: 화/목 13:00~18:00, 토 10:00~14:00</span>
+                            <span>최근 상담 만족도 4.9/5.0</span>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-primary book-btn" type="button" data-advisor="김하늘 세무사">상담 예약</button>
+                            <a class="btn btn-ghost" href="#">프로필 보기</a>
+                        </div>
+                    </article>
+
+                    <article class="advisor-card">
+                        <span class="badge">양도소득 전문</span>
+                        <div class="advisor-info">
+                            <strong>박지훈 세무사</strong>
+                            <span>세무법인 넥스트 · 경력 15년</span>
+                        </div>
+                        <div class="tags">
+                            <span class="tag">부동산 양도</span>
+                            <span class="tag">주식·가상자산</span>
+                            <span class="tag">해외투자</span>
+                        </div>
+                        <div class="availability">
+                            <span>상담 가능: 월/수/금 14:00~19:00</span>
+                            <span>2024년 양도소득 신고 320건 처리</span>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-primary book-btn" type="button" data-advisor="박지훈 세무사">상담 예약</button>
+                            <a class="btn btn-ghost" href="#">프로필 보기</a>
+                        </div>
+                    </article>
+
+                    <article class="advisor-card">
+                        <span class="badge">법인 세무</span>
+                        <div class="advisor-info">
+                            <strong>이서윤 세무사</strong>
+                            <span>세무법인 이노베이트 · 경력 10년</span>
+                        </div>
+                        <div class="tags">
+                            <span class="tag">법인세</span>
+                            <span class="tag">연결재무제표</span>
+                            <span class="tag">R&D 세액공제</span>
+                        </div>
+                        <div class="availability">
+                            <span>상담 가능: 화/목 09:00~13:00, 금 14:00~18:00</span>
+                            <span>AI 추천 우선 매칭 대상</span>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-primary book-btn" type="button" data-advisor="이서윤 세무사">상담 예약</button>
+                            <a class="btn btn-ghost" href="#">프로필 보기</a>
+                        </div>
+                    </article>
+
+                    <article class="advisor-card">
+                        <span class="badge">해외소득</span>
+                        <div class="advisor-info">
+                            <strong>정민수 세무사</strong>
+                            <span>세무법인 글로벌파트너스 · 경력 18년</span>
+                        </div>
+                        <div class="tags">
+                            <span class="tag">해외근로</span>
+                            <span class="tag">금융소득</span>
+                            <span class="tag">국제조세</span>
+                        </div>
+                        <div class="availability">
+                            <span>상담 가능: 월/수 10:00~17:00, 토 09:00~12:00</span>
+                            <span>국제조세 자문 경력 다수</span>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-primary book-btn" type="button" data-advisor="정민수 세무사">상담 예약</button>
+                            <a class="btn btn-ghost" href="#">프로필 보기</a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="note">
+                    * TaxMate 상담 예약은 선착순으로 배정되며, 세무사가 자료 확인 후 일정 확정 메일을 드립니다. 긴급 상담은 support@taxmate.ai 또는 02-1234-5678로 문의해 주세요.
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · 세무사 상담 서비스는 제휴 세무법인과 함께 제공합니다.
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('consultation-form');
+        const advisorSelect = document.getElementById('advisor-select');
+        const topicInputs = document.querySelectorAll('#topic-list input[type="checkbox"]');
+        const submitButton = document.getElementById('consult-submit');
+        const retryButton = document.getElementById('consult-retry');
+        const statusArea = document.getElementById('consult-status');
+        const bookButtons = document.querySelectorAll('.book-btn');
+
+        function setStatus(message, type = '') {
+            statusArea.textContent = message;
+            statusArea.classList.remove('error', 'success');
+            if (type) {
+                statusArea.classList.add(type);
+            }
+        }
+
+        function getSelectedTopics() {
+            return Array.from(topicInputs).filter(input => input.checked).map(input => input.value);
+        }
+
+        function resetStatus() {
+            setStatus('');
+            retryButton.classList.add('hidden');
+        }
+
+        async function submitConsultation() {
+            resetStatus();
+
+            const advisor = advisorSelect.value;
+            const contactName = form.contactName.value.trim();
+            const contactEmail = form.contactEmail.value.trim();
+            const contactPhone = form.contactPhone.value.trim();
+            const preferredDate = form.preferredDate.value;
+            const preferredTime = form.preferredTime.value;
+            const topics = getSelectedTopics();
+            const memo = form.memo.value.trim();
+
+            if (!advisor || !contactName || !contactEmail || !contactPhone || !preferredDate || !preferredTime) {
+                setStatus('필수 항목을 모두 입력해 주세요.', 'error');
+                return;
+            }
+
+            if (topics.length === 0) {
+                setStatus('상담 주제를 최소 1개 이상 선택해 주세요.', 'error');
+                return;
+            }
+
+            setStatus('상담 요청을 전송 중입니다...');
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch('/api/consultations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        advisor,
+                        contactName,
+                        contactEmail,
+                        contactPhone,
+                        preferredDate,
+                        preferredTime,
+                        topics,
+                        memo
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with ${response.status}`);
+                }
+
+                setStatus('상담 요청이 접수되었습니다. 담당자가 곧 연락드립니다.', 'success');
+                form.reset();
+                advisorSelect.value = advisor;
+            } catch (error) {
+                console.error('상담 요청 오류:', error);
+                setStatus('요청이 실패했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.', 'error');
+                retryButton.classList.remove('hidden');
+                retryButton.focus();
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            submitConsultation();
+        });
+
+        retryButton.addEventListener('click', submitConsultation);
+
+        bookButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const advisor = button.dataset.advisor;
+                advisorSelect.value = advisor;
+                advisorSelect.dispatchEvent(new Event('change'));
+                window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+                advisorSelect.focus();
+            });
+        });
+    </script>
+</body>
+</html>

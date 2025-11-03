@@ -1,0 +1,373 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 경정청구 가능성 리포트</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 30% 20%, #1f4173, #0c1730 58%, #050b18 100%);
+            --panel: rgba(12, 26, 55, 0.82);
+            --card: rgba(6, 16, 36, 0.92);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #51e3c2;
+            --accent-dark: #2ea88b;
+            --highlight: #6fa8ff;
+            --warning: #ffc27a;
+            --error: #ff8ba7;
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.75);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+        header {
+            padding: 1.4rem clamp(1.6rem, 4vw, 4rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.07em; }
+
+        .nav-links { display: flex; gap: 1.1rem; font-size: 0.95rem; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            position: relative;
+        }
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.25rem;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 160ms ease;
+        }
+        .nav-links a:hover::after,
+        .nav-links a.active::after { transform: scaleX(1); }
+
+        main {
+            flex: 1;
+            padding: 0 clamp(1.6rem, 4vw, 4.6rem) 3.4rem;
+            display: grid;
+            gap: 2rem;
+        }
+
+        .summary-panel {
+            background: var(--panel);
+            border-radius: 36px;
+            border: 1px solid var(--border);
+            padding: clamp(2.2rem, 3vw, 3rem);
+            display: grid;
+            gap: 1.8rem;
+            position: relative;
+        }
+
+        .summary-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -160px auto;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(81, 227, 194, 0.22), transparent 70%);
+        }
+
+        .summary-header h1 { margin: 0; font-size: clamp(2.2rem, 4vw, 2.8rem); }
+        .summary-header p { margin: 0.8rem 0 0; color: var(--muted); max-width: 42rem; }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: rgba(3, 12, 28, 0.9);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.4rem 1.6rem;
+            display: grid;
+            gap: 0.45rem;
+        }
+
+        .metric-card span { font-size: 0.9rem; color: var(--muted); }
+        .metric-card strong { font-size: 1.85rem; }
+        .metric-card small { font-size: 0.82rem; color: rgba(246, 251, 255, 0.65); }
+        .metric-card .highlight { color: var(--accent); font-weight: 600; }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(380px, 1.05fr) minmax(320px, 0.95fr);
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 32px;
+            border: 1px solid var(--border);
+            padding: clamp(2rem, 3vw, 2.6rem);
+            display: grid;
+            gap: 1.6rem;
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; }
+        .card-header h2 { margin: 0; font-size: 1.2rem; }
+        .card-header span { font-size: 0.88rem; color: var(--muted); }
+
+        .probability-bar {
+            height: 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .probability-bar div {
+            height: 100%;
+            width: 74%;
+            background: linear-gradient(90deg, #2ea88b, #51e3c2);
+        }
+
+        .scenario-table {
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255, 255, 255, 0.05); }
+        th, td { padding: 0.9rem 1.2rem; text-align: left; font-size: 0.92rem; }
+        th { font-size: 0.85rem; letter-spacing: 0.05em; color: rgba(246, 251, 255, 0.75); }
+        tbody tr:nth-child(odd) { background: rgba(10, 22, 43, 0.5); }
+        tbody tr:hover { background: rgba(81, 227, 194, 0.12); }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(81, 227, 194, 0.12);
+            color: var(--accent);
+        }
+        .tag.warning { background: rgba(255, 194, 122, 0.12); color: var(--warning); }
+        .tag.error { background: rgba(255, 139, 167, 0.12); color: var(--error); }
+
+        .list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .list-item {
+            background: rgba(3, 12, 28, 0.9);
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1rem 1.2rem;
+            display: grid;
+            gap: 0.4rem;
+        }
+
+        .list-item strong { font-size: 0.98rem; }
+        .list-item span { color: var(--muted); font-size: 0.88rem; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+        .btn {
+            padding: 0.78rem 1.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-primary { background: var(--accent); color: #022d26; box-shadow: 0 12px 28px rgba(81, 227, 194, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); background: var(--accent-dark); }
+        .btn-ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.18); color: var(--fg); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        footer { padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem; font-size: 0.9rem; color: rgba(246, 251, 255, 0.55); border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+        @media (max-width: 1080px) {
+            .content-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">TaxMate</div>
+            <nav class="nav-links">
+                <a href="taxmate_income_results.html">분석 결과</a>
+                <a href="taxmate_refund_summary.html">환급 요약</a>
+                <a class="active" href="taxmate_amended_report.html">경정청구 리포트</a>
+                <a href="taxmate_admin_dashboard.html">관리자</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="summary-panel">
+                <div class="summary-header">
+                    <h1>경정청구 가능성 리포트</h1>
+                    <p>현재 신고액과 비교해 추가 환급 가능성을 추정했습니다. 아래 확률과 기대 환급액을 참고하여 경정청구 진행 여부를 검토하세요.</p>
+                </div>
+
+                <div class="metrics">
+                    <article class="metric-card">
+                        <span>경정청구 권장 확률</span>
+                        <strong>74%</strong>
+                        <div class="probability-bar"><div></div></div>
+                        <small>AI 예측 모델 · 최근 신고 기록 기준</small>
+                    </article>
+                    <article class="metric-card">
+                        <span>추가 환급 예상</span>
+                        <strong>+₩1,120,000</strong>
+                        <small>현재 신고액 대비 <span class="highlight">+6.2%</span></small>
+                    </article>
+                    <article class="metric-card">
+                        <span>경정청구 비용</span>
+                        <strong>₩180,000</strong>
+                        <small>세무사 상담 및 제출 수수료 포함</small>
+                    </article>
+                    <article class="metric-card">
+                        <span>권장 의사결정</span>
+                        <strong>진행 추천</strong>
+                        <small>순이익 예측: <span class="highlight">+₩940,000</span></small>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>시나리오 분석</h2>
+                        <span>현재 신고액 대비 3가지 경정 시나리오</span>
+                    </div>
+                    <div class="scenario-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>시나리오</th>
+                                    <th>추가 환급액</th>
+                                    <th>성공 확률</th>
+                                    <th>주요 근거</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>보수적</td>
+                                    <td>₩420,000</td>
+                                    <td><span class="tag">52%</span></td>
+                                    <td>매입세액 누락분 보정</td>
+                                </tr>
+                                <tr>
+                                    <td>기준선</td>
+                                    <td>₩1,120,000</td>
+                                    <td><span class="tag">74%</span></td>
+                                    <td>의제매입 공제 재산정 + 카드 매출 누락</td>
+                                </tr>
+                                <tr>
+                                    <td>공세적</td>
+                                    <td>₩1,820,000</td>
+                                    <td><span class="tag warning">41%</span></td>
+                                    <td>연구개발비 추가 공제, 사전 심사 필요</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card-header" style="padding-top:1rem;">
+                        <h2>추가 환급 추정 세부 항목</h2>
+                        <span>세목별 감액/공제 조정안</span>
+                    </div>
+                    <div class="list">
+                        <div class="list-item">
+                            <strong>의제매입 공제 보완 · +₩480,000</strong>
+                            <span>농산물 매입 자료 12건 추가 인정 예상 · 가중치 0.68</span>
+                        </div>
+                        <div class="list-item">
+                            <strong>카드 매출 누락 조정 · +₩320,000</strong>
+                            <span>오픈뱅킹 카드내역 6건 매출 자료와 매칭 완료</span>
+                        </div>
+                        <div class="list-item">
+                            <strong>프리랜서 비용 재계산 · +₩220,000</strong>
+                            <span>경비 증빙 누락분 복원 · 세무사 검토 필요</span>
+                        </div>
+                        <div class="list-item">
+                            <strong>R&D 세액공제 확대 · +₩100,000</strong>
+                            <span>전년도 감면 한도 미사용분 적용</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>의사결정 체크리스트</h2>
+                        <span>경정청구 진행 전 확인할 사항</span>
+                    </div>
+                    <div class="list">
+                        <div class="list-item">
+                            <strong>필요 증빙 확보</strong>
+                            <span>매입세액 증빙 12건, 카드 매출 자료 6건, 연구개발비 내역 3건</span>
+                        </div>
+                        <div class="list-item">
+                            <strong>세무사 배정</strong>
+                            <span>양도소득/환급 경험이 있는 세무사 추천 (박지훈)</span>
+                        </div>
+                        <div class="list-item">
+                            <strong>처리 예상 기간</strong>
+                            <span>자료 준비 3일 · 세무사 검토 5일 · 국세청 심사 평균 30일</span>
+                        </div>
+                        <div class="list-item">
+                            <strong>리스크 요인</strong>
+                            <span>공세적 시나리오 선택 시 추가 소명 가능성 28%</span>
+                        </div>
+                    </div>
+
+                    <div class="card-header" style="padding-top:0.5rem;">
+                        <h2>다음 단계</h2>
+                    </div>
+                    <div class="actions">
+                        <a class="btn btn-primary" href="taxmate_consultation.html">세무사 상담 예약</a>
+                        <a class="btn btn-ghost" href="taxmate_refund_summary.html">환급 요약 보기</a>
+                        <a class="btn btn-ghost" href="taxmate_data_processing.html">데이터 재분석</a>
+                    </div>
+
+                    <div class="list-item">
+                        <strong>추적 리포트</strong>
+                        <span>경정청구 진행 상황은 관리자 대시보드 &gt; 업무 파이프라인에서 실시간 확인할 수 있습니다.</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · 경정청구 자동화 리포트 · support@taxmate.ai · 02-1234-5678
+        </footer>
+    </div>
+</body>
+</html>

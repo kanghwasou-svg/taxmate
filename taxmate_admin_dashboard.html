@@ -1,0 +1,484 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate | 관리자 대시보드</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 25% 20%, #1f4173, #0c1730 58%, #050b18 100%);
+            --panel: rgba(12, 26, 55, 0.82);
+            --card: rgba(6, 16, 36, 0.92);
+            --card-alt: rgba(3, 12, 28, 0.9);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #51e3c2;
+            --accent-dark: #2ea88b;
+            --highlight: #6fa8ff;
+            --fg: #f6fbff;
+            --muted: rgba(246, 251, 255, 0.72);
+            --warning: #ffc27a;
+            --error: #ff8ba7;
+            --success: #76f2c8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr;
+        }
+
+        header {
+            padding: 1.4rem clamp(1.6rem, 4vw, 4rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 1.4rem; }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+        }
+
+        .env-badge {
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(81, 227, 194, 0.15);
+            border: 1px solid rgba(81, 227, 194, 0.45);
+            font-size: 0.82rem;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.1rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.25rem;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 160ms ease;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after { transform: scaleX(1); }
+
+        main {
+            padding: 0 clamp(1.6rem, 4vw, 4.6rem) 3.6rem;
+            display: grid;
+            gap: 2rem;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: var(--panel);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 1.4rem 1.6rem;
+            display: grid;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .metric-card span { font-size: 0.9rem; color: var(--muted); letter-spacing: 0.04em; }
+        .metric-card strong { font-size: 1.9rem; }
+        .metric-card small { font-size: 0.85rem; color: var(--success); }
+        .metric-card.warning small { color: var(--warning); }
+        .metric-card.error small { color: var(--error); }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(420px, 1.1fr) minmax(320px, 0.9fr);
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            display: grid;
+            gap: 1.6rem;
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; }
+        .card-header h2 { margin: 0; font-size: 1.2rem; }
+        .card-header a { font-size: 0.88rem; color: var(--accent); text-decoration: none; }
+
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .kanban-column {
+            background: var(--card-alt);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.3rem;
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .kanban-column h3 {
+            margin: 0;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .ticket {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 1rem 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .ticket strong { font-size: 0.95rem; }
+        .ticket span { color: var(--muted); font-size: 0.85rem; }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(81, 227, 194, 0.12);
+            color: var(--accent);
+        }
+
+        .tag.warning { background: rgba(255, 194, 122, 0.12); color: var(--warning); }
+        .tag.error { background: rgba(255, 139, 167, 0.12); color: var(--error); }
+
+        .table-wrapper {
+            overflow: hidden;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255, 255, 255, 0.05); }
+        th, td { padding: 0.85rem 1.1rem; text-align: left; font-size: 0.9rem; }
+        th { font-size: 0.82rem; letter-spacing: 0.05em; color: rgba(246, 251, 255, 0.75); }
+        tbody tr:nth-child(odd) { background: rgba(10, 22, 43, 0.5); }
+        tbody tr:hover { background: rgba(81, 227, 194, 0.12); }
+
+        .filters { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+        .filter-chip {
+            padding: 0.6rem 1rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(3, 12, 28, 0.9);
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            border-color: rgba(81, 227, 194, 0.45);
+            background: rgba(81, 227, 194, 0.18);
+            color: var(--accent);
+        }
+
+        footer {
+            padding: 1.6rem clamp(1.6rem, 4vw, 4rem) 2rem;
+            font-size: 0.9rem;
+            color: rgba(246, 251, 255, 0.55);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        @media (max-width: 1100px) {
+            .content-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+            th, td { padding: 0.7rem 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="header-left">
+                <div class="logo">TaxMate Admin</div>
+                <span class="env-badge">관리자</span>
+            </div>
+            <nav class="nav-links">
+                <a class="active" href="taxmate_admin_dashboard.html">대시보드</a>
+                <a href="taxmate_consultation.html">세무사 상담</a>
+                <a href="taxmate_income_results.html">분석 결과</a>
+                <a href="#">설정</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="metrics-row">
+                <article class="metric-card">
+                    <span>활성 고객</span>
+                    <strong>128</strong>
+                    <small>이번 주 신규 12명</small>
+                </article>
+                <article class="metric-card">
+                    <span>진행 중 환급 요청</span>
+                    <strong>24건</strong>
+                    <small class="warning">검토 대기 5건</small>
+                </article>
+                <article class="metric-card">
+                    <span>세무사 상담 예약</span>
+                    <strong>14건</strong>
+                    <small>확정 대기 6건</small>
+                </article>
+                <article class="metric-card error">
+                    <span>국세청 동기화 오류</span>
+                    <strong>3건</strong>
+                    <small>즉시 조치 필요</small>
+                </article>
+            </section>
+
+            <section class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>업무 파이프라인</h2>
+                        <a href="#">전체 보기</a>
+                    </div>
+                    <div class="kanban">
+                        <div class="kanban-column">
+                            <h3>대기</h3>
+                            <div class="ticket">
+                                <strong>환급 서류 확인 · ㈜새빛</strong>
+                                <span>문서가 업로드되었습니다.</span>
+                                <span class="tag">환급</span>
+                            </div>
+                            <div class="ticket">
+                                <strong>상담 매칭 · 김프리랜서</strong>
+                                <span>세무사 배정 필요</span>
+                                <span class="tag warning">상담</span>
+                            </div>
+                        </div>
+                        <div class="kanban-column">
+                            <h3>처리 중</h3>
+                            <div class="ticket">
+                                <strong>국세청 재동기화 · 세무법인A</strong>
+                                <span>시도 2회 실패, 재시도 중</span>
+                                <span class="tag error">데이터</span>
+                            </div>
+                            <div class="ticket">
+                                <strong>양도소득 검토 · 박OO</strong>
+                                <span>세무사 박지훈 배정</span>
+                                <span class="tag">양도</span>
+                            </div>
+                        </div>
+                        <div class="kanban-column">
+                            <h3>검토 중</h3>
+                            <div class="ticket">
+                                <strong>2024 결산 · 태양로지스</strong>
+                                <span>재무제표 검토 80%</span>
+                                <span class="tag">법인</span>
+                            </div>
+                            <div class="ticket">
+                                <strong>프리랜서 비용정산 · 이OO</strong>
+                                <span>세무사 피드백 대기</span>
+                                <span class="tag warning">경비</span>
+                            </div>
+                        </div>
+                        <div class="kanban-column">
+                            <h3>완료</h3>
+                            <div class="ticket">
+                                <strong>환급 지급 완료 · ㈜이노텍</strong>
+                                <span>환급액 ₩5,200,000</span>
+                                <span class="tag">환급</span>
+                            </div>
+                            <div class="ticket">
+                                <strong>국세청 제출 완료 · 한빛디자인</strong>
+                                <span>증빙 12건 제출</span>
+                                <span class="tag">제출</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>실시간 알림</h2>
+                        <a href="#">알림 설정</a>
+                    </div>
+                    <div class="ticket">
+                        <strong>국세청 연동 실패</strong>
+                        <span>오늘 09:12 · 세무사 계정 PW 만료</span>
+                        <span class="tag error">긴급</span>
+                    </div>
+                    <div class="ticket">
+                        <strong>환급 승인 안내</strong>
+                        <span>오늘 08:35 · ㈜에코테크 환급 확정</span>
+                        <span class="tag">환급</span>
+                    </div>
+                    <div class="ticket">
+                        <strong>상담 일정 확정</strong>
+                        <span>어제 18:42 · 김하늘 세무사 · 2/27 13:00</span>
+                        <span class="tag warning">상담</span>
+                    </div>
+                    <div class="ticket">
+                        <strong>실행 체크리스트 안내</strong>
+                        <span>어제 10:05 · 제출 마감 D-7</span>
+                        <span class="tag">마감</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>고객 / 수임처 현황</h2>
+                        <div class="filters">
+                            <button class="filter-chip active" type="button">전체</button>
+                            <button class="filter-chip" type="button">온보딩 중</button>
+                            <button class="filter-chip" type="button">환급 진행</button>
+                            <button class="filter-chip" type="button">세무사 상담</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>수임처</th>
+                                    <th>담당 세무사</th>
+                                    <th>진행 상태</th>
+                                    <th>최근 활동</th>
+                                    <th>우선순위</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>㈜새빛테크</td>
+                                    <td>김하늘</td>
+                                    <td><span class="tag">환급 준비</span></td>
+                                    <td>10분 전 · 자료 업로드</td>
+                                    <td><span class="tag warning">높음</span></td>
+                                </tr>
+                                <tr>
+                                    <td>한강물류</td>
+                                    <td>박지훈</td>
+                                    <td><span class="tag">양도소득</span></td>
+                                    <td>1시간 전 · 상담 배정</td>
+                                    <td><span class="tag">중간</span></td>
+                                </tr>
+                                <tr>
+                                    <td>이노베이트랩</td>
+                                    <td>이서윤</td>
+                                    <td><span class="tag">법인 결산</span></td>
+                                    <td>어제 · 자료 검토 80%</td>
+                                    <td><span class="tag warning">높음</span></td>
+                                </tr>
+                                <tr>
+                                    <td>박프리랜서</td>
+                                    <td>김하늘</td>
+                                    <td><span class="tag">경비 정산</span></td>
+                                    <td>어제 · 경비 증빙 확인</td>
+                                    <td><span class="tag">중간</span></td>
+                                </tr>
+                                <tr>
+                                    <td>에코테크</td>
+                                    <td>정민수</td>
+                                    <td><span class="tag">환급 확정</span></td>
+                                    <td>오늘 · 환급 완료</td>
+                                    <td><span class="tag">낮음</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>세무사 일정</h2>
+                        <a href="taxmate_consultation.html">상담 관리</a>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>세무사</th>
+                                    <th>상담 일정</th>
+                                    <th>주제</th>
+                                    <th>상태</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>김하늘</td>
+                                    <td>02/27 13:00 · 김프리랜서</td>
+                                    <td>프리랜서 경비</td>
+                                    <td><span class="tag">확정</span></td>
+                                </tr>
+                                <tr>
+                                    <td>박지훈</td>
+                                    <td>02/28 15:30 · 한강물류</td>
+                                    <td>부동산 양도</td>
+                                    <td><span class="tag warning">확정 대기</span></td>
+                                </tr>
+                                <tr>
+                                    <td>이서윤</td>
+                                    <td>03/01 10:00 · 이노베이트랩</td>
+                                    <td>법인 결산</td>
+                                    <td><span class="tag">준비 중</span></td>
+                                </tr>
+                                <tr>
+                                    <td>정민수</td>
+                                    <td>02/26 11:00 · 에코테크</td>
+                                    <td>해외소득</td>
+                                    <td><span class="tag">확정</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="ticket">
+                        <strong>가용 일정</strong>
+                        <span>이번 주 상담 가능 슬롯 8개 남음</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            © 2025 TaxMate · 관리자 콘솔 · support@taxmate.ai · 02-1234-5678
+        </footer>
+    </div>
+</body>
+</html>
